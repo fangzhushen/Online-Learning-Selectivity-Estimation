@@ -1,6 +1,4 @@
 __pycache__/
 *.pyc
 results/
-baselines/repos/
-baselines/quicksel/build/
 data/raw/

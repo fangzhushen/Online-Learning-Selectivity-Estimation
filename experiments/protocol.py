@@ -1,15 +1,9 @@
-"""Streams, update policies and metrics of the comparison with the baselines.
+"""Streams and metrics of the comparison with other estimators.
 
-A stream is a sequence of box queries with their true selectivities. Our
-algorithms predict a round and are then updated with its selectivity. A
-baseline is fitted on the queries and selectivities of the first WARMUP rounds
-and then follows one of two policies:
-
-    frozen    never refitted
-    periodic  refitted from scratch every PERIOD rounds on all revealed rounds
-
-Every policy predicts a round before its selectivity is revealed. Rounds
-WARMUP + 1, ..., T are scored.
+A stream is a sequence of box queries with their true selectivities. An
+algorithm predicts a round and is then updated with its selectivity. The
+baselines of the paper are fitted on the first WARMUP rounds, so rounds
+WARMUP + 1, ..., T are scored for every method.
 """
 
 import sys
@@ -23,16 +17,14 @@ sys.path.insert(0, str(ROOT))
 from online_selectivity import FTRL, ONS, SeqMaxEnt, box_queries  # noqa: E402
 from online_selectivity import datasets  # noqa: E402
 
-WARMUP, PERIOD = 40, 20
-OURS = ("SeqMaxEnt", "ONS", "FTRL")
-BASELINES = ("NeuroCDF", "MSCN", "PtsHist", "QuickSel")
-POLICIES = ("frozen", "periodic")
+WARMUP = 40
+ALGORITHMS = ("SeqMaxEnt", "ONS", "FTRL")
 
 
 # ---------------------------------------------------------------- streams
 def build_stream(setting, dataset, workload, seed, T):
-    """Queries V (T, k), box bounds (T, 2 d), selectivities y and the number of
-    records of the database in each round (used by the q-error).
+    """Queries V (T, k), box bounds (T, 2 d) in the unit cube, selectivities y and
+    the number of records of the database in each round (used by the q-error).
 
     setting: static or static2d (one histogram), dynamic or dynamic2d (daily Taxi)."""
     if setting == "static":
@@ -54,7 +46,7 @@ def build_stream(setting, dataset, workload, seed, T):
     return {"V": V, "bounds": bounds, "y": y, "records": records, "dims": len(shape)}
 
 
-# ---------------------------------------------------------------- our algorithms
+# ---------------------------------------------------------------- algorithms
 def make_online(name, k, T):
     if name == "SeqMaxEnt":
         return SeqMaxEnt(k)
@@ -74,50 +66,6 @@ def run_online(learner, V, y):
         preds[t] = learner.predict(V[t])
         learner.update(V[t], float(y[t]))
     return np.clip(preds, 0.0, 1.0), time.perf_counter() - started
-
-
-# ---------------------------------------------------------------- baselines
-def baseline_factory(name, dims):
-    """factory(seed) returns a fresh estimator with fit(bounds, y) and predict(bounds)."""
-    from baselines.neural import NeuralBaseline
-    from baselines.ptshist import PtsHistBaseline
-    if name == "PtsHist":
-        return lambda seed: PtsHistBaseline(dims, seed=seed)
-    return lambda seed: NeuralBaseline(name, dims, seed=seed)
-
-
-def run_batch(factory, bounds, y, seed, policies=POLICIES):
-    """Predictions of every policy (NaN on the warm-up rounds) and the timings."""
-    bounds = np.asarray(bounds, dtype=float)
-    y = np.asarray(y, dtype=float)
-    T = len(y)
-    stats = {"fit_seconds": {p: 0.0 for p in policies}, "n_fits": {p: 0 for p in policies},
-             "predict_seconds": {p: 0.0 for p in policies}}
-
-    def fit(prefix):
-        est = factory(int(seed + 1009 * prefix))
-        t0 = time.perf_counter()
-        est.fit(bounds[:prefix].copy(), y[:prefix].copy())
-        return est, time.perf_counter() - t0
-
-    initial, seconds = fit(WARMUP)
-    models = {p: initial for p in policies}
-    for p in policies:
-        stats["fit_seconds"][p] += seconds
-        stats["n_fits"][p] += 1
-    out = {p: np.full(T, np.nan) for p in policies}
-    for t in range(WARMUP, T):
-        for p in policies:
-            t0 = time.perf_counter()
-            value = float(np.asarray(models[p].predict(bounds[t:t + 1]), dtype=float)[0])
-            stats["predict_seconds"][p] += time.perf_counter() - t0
-            out[p][t] = value if np.isfinite(value) else 0.0
-        revealed = t + 1
-        if "periodic" in policies and revealed < T and (revealed - WARMUP) % PERIOD == 0:
-            models["periodic"], seconds = fit(revealed)
-            stats["fit_seconds"]["periodic"] += seconds
-            stats["n_fits"]["periodic"] += 1
-    return out, stats
 
 
 # ---------------------------------------------------------------- metrics

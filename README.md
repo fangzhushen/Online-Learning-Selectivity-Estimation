@@ -21,7 +21,6 @@ results of the experimental section.
   - `datasets.py`: loads the databases from `data/`.
 - `data/`: the processed datasets (Taxi, Power, Forest) and the script that rebuilds them from the raw files. See `data/README.md`.
 - `experiments/`: one script per experiment, see below.
-- `baselines/`: adapters that run NeuroCDF, MSCN, PtsHist and QuickSel in our protocol, and `setup.sh`, which fetches their code.
 - `requirements.txt`: the required Python packages.
 - `results/`: created by the scripts; all outputs go there.
 
@@ -34,10 +33,9 @@ matplotlib:
 pip install -r requirements.txt
 ```
 
-`requirements.txt` also lists torch (needed only for the baselines) and duckdb
-and pandas (needed only to rebuild the data); remove them if you do not need
-these parts. No dataset has to be downloaded: the histograms that the
-experiments use are in `data/` (7 MB).
+`requirements.txt` also lists duckdb and pandas, which are needed only to
+rebuild the data from the raw files. No dataset has to be downloaded: the
+histograms that the experiments use are in `data/` (7 MB).
 
 We used Python 3.12, numpy 1.26.4 and scipy 1.13.1 on an Intel Core i7-12700K
 with 64 GB of memory. With these versions the scripts reproduce the numbers of
@@ -90,6 +88,7 @@ python experiments/compare.py dynamic
 python experiments/report.py
 ```
 
+These scripts produce the rows of our algorithms in the comparison tables.
 `compare.py static` runs SeqMaxEnt, ONS and FTRL on the static Taxi, Power and
 Forest databases (k = 200, range queries, T = 500, both workloads, five
 streams), and `compare.py dynamic` runs ONS and FTRL on the dynamic Taxi
@@ -102,19 +101,20 @@ The settings `static2d` and `dynamic2d` are the same comparisons on databases
 over two attributes (grids of 32 x 32 cells, box queries). They take much
 longer: SeqMaxEnt needs a few minutes for some of the static streams.
 
-To include the baselines, set them up first (next section) and add
-`--methods all`:
+A run can be interrupted and started again, finished streams are skipped. Use
+at most as many processes as the machine has physical cores. The times in the
+paper were measured with eight single-thread processes, each pinned to its own
+core, on an otherwise idle machine.
 
-```bash
-python experiments/compare.py static --methods all --workers 8
-```
-
-Every baseline is fitted on the first 40 rounds and then refitted on all
-observed rounds every 20 rounds; `report.py --frozen` also lists the baselines
-without refits. A run can be interrupted and started again, finished streams
-are skipped. Use at most as many processes as the machine has physical cores.
-The times in the paper were measured with eight single-thread processes, each
-pinned to its own core, on an otherwise idle machine.
+The baselines of the paper (NeuroCDF, MSCN, PtsHist and QuickSel) were run
+with the implementations of their authors, which are not part of this
+repository:
+https://github.com/shoupzwu/selectivity_generalization (NeuroCDF and MSCN),
+https://github.com/huxiao2010/Selectivity (PtsHist) and
+https://github.com/illinoisdata/quicksel (QuickSel). They receive the same
+streams: `build_stream` in `experiments/protocol.py` returns, next to the query
+vectors, the bounds of every box query in the unit cube, which is the input of
+these estimators.
 
 ### Cost per query
 
@@ -123,8 +123,7 @@ python experiments/cost.py
 ```
 
 measures the time per query and the size of the state of our algorithms as the
-number of cells grows (`--baselines` adds the time of one fit of each
-baseline). Run it on an idle machine.
+number of cells grows. Run it on an idle machine.
 
 ### Plots
 
@@ -134,36 +133,6 @@ python experiments/plot.py
 
 draws the regret curves and the adversarial workloads from the files in
 `results/` and writes them to `results/figures/`.
-
-## Baselines
-
-We compare with four estimators that learn from query feedback: NeuroCDF and
-MSCN (Wu et al.), PtsHist (Hu et al.) and QuickSel (Park et al.). Their code is
-not part of this repository.
-
-```bash
-bash baselines/setup.sh
-```
-
-clones the repositories of the authors into `baselines/repos/` at the commits
-we used and builds a small Java driver for QuickSel. NeuroCDF, MSCN and PtsHist
-need torch. QuickSel needs a JDK 8 and Maven; its linear algebra library
-(jblas) loads `libgfortran.so.3`, see the comment at the top of `setup.sh` if
-your system does not have it. `bash baselines/setup.sh --no-quicksel` skips
-QuickSel.
-
-| baseline | source | what we run |
-|---|---|---|
-| NeuroCDF | https://github.com/shoupzwu/selectivity_generalization | the MLP of `synthetic_data/model.py` as a CDF model |
-| MSCN | same repository | the predicate-only model of `single_table/mscn/model.py` |
-| PtsHist | https://github.com/huxiao2010/Selectivity | `HDPointEstimator` with the NNLS trainer |
-| QuickSel | https://github.com/illinoisdata/quicksel | the released Java implementation |
-
-The code of the authors is used unchanged, with one exception: QuickSel places
-its subpopulations with an unseeded random generator, and
-`baselines/quicksel/deterministic-sampling.patch` seeds it so that runs can be
-repeated. The adapters in `baselines/` only translate a stream of box queries
-into the input of each estimator; their docstrings describe the settings.
 
 ## Using the Algorithms
 
