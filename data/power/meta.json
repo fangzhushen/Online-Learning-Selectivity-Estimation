@@ -1,0 +1,27 @@
+{
+  "source": "UCI Individual Household Electric Power Consumption",
+  "attribute": "Global_active_power",
+  "bins": "bin j covers (0.02 j + 0.075, 0.02 (j + 1) + 0.075], j = 0, ..., 199",
+  "counts": "counts.npy, shape (200,): number of rows per bin",
+  "rows": 2049280,
+  "rows_in_bins": 2005701,
+  "grid": {
+    "attributes": [
+      "Global_active_power",
+      "Voltage"
+    ],
+    "cells": "min-max normalization per attribute; equal-width cells on [0, 1], cell index = 32 * first_attribute_cell + second_attribute_cell",
+    "files": "grid_32x32.npy, shape (32, 32): fraction of the rows per cell",
+    "ranges": {
+      "Global_active_power": [
+        0.076,
+        11.122
+      ],
+      "Voltage": [
+        223.2,
+        254.15
+      ]
+    },
+    "records": 2049280
+  }
+}

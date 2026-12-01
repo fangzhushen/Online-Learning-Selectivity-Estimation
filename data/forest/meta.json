@@ -1,0 +1,27 @@
+{
+  "source": "UCI Covertype",
+  "attribute": "Elevation",
+  "bins": "bin j covers (10 j + 1858.5, 10 (j + 1) + 1858.5], j = 0, ..., 199",
+  "counts": "counts.npy, shape (200,): number of rows per bin",
+  "rows": 581012,
+  "rows_in_bins": 581012,
+  "grid": {
+    "attributes": [
+      "Elevation",
+      "Horizontal_Distance_To_Roadways"
+    ],
+    "cells": "min-max normalization per attribute; equal-width cells on [0, 1], cell index = 32 * first_attribute_cell + second_attribute_cell",
+    "files": "grid_32x32.npy, shape (32, 32): fraction of the rows per cell",
+    "ranges": {
+      "Elevation": [
+        1859.0,
+        3858.0
+      ],
+      "Horizontal_Distance_To_Roadways": [
+        0.0,
+        7117.0
+      ]
+    },
+    "records": 581012
+  }
+}

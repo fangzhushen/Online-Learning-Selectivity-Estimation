@@ -1,0 +1,40 @@
+--- a/src/java/edu/illinois/quicksel/quicksel/Kernel.java
++++ b/src/java/edu/illinois/quicksel/quicksel/Kernel.java
+@@ -16,7 +16,7 @@
+ 
+   static int split_factor = 2;
+   
+-  static Random rand = new Random();
++  static Random rand = new Random(Long.getLong("quicksel.seed", 20260913L));
+ 
+   public Kernel(Hyperrectangle rec) {
+     super(rec);
+--- a/src/java/edu/illinois/quicksel/quicksel/QuickSel.java
++++ b/src/java/edu/illinois/quicksel/quicksel/QuickSel.java
+@@ -192,7 +192,7 @@
+     }
+     
+     List<List<Double>> newCenters = new ArrayList<>();
+-    Collections.shuffle(centers);
++    Collections.shuffle(centers, Kernel.rand);
+     newCenters.addAll(centers.subList(0, clusterCount * 10));
+     return newCenters;
+   }
+@@ -324,7 +324,7 @@
+         newCenters.add(dp);
+       }
+     } else if (method.equals("sampling")) {
+-      Collections.shuffle(centers);
++      Collections.shuffle(centers, Kernel.rand);
+       newCenters.addAll(centers.subList(0, clusterCount));
+     }
+     
+@@ -381,7 +381,7 @@
+     int checkSampleSize = Math.min(200, centers.size());
+     
+     List<List<Double>> copiedCenters = new ArrayList<>(centers);
+-    Collections.shuffle(centers);
++    Collections.shuffle(centers, Kernel.rand);
+     centers = centers.subList(0, checkSampleSize);
+     for (List<Double> reference : copiedCenters) {
+       // sort 

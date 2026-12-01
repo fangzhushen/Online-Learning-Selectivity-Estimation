@@ -1,0 +1,10 @@
+numpy>=1.26
+scipy>=1.13
+matplotlib>=3.8
+
+# only for the baselines (experiments/compare.py --methods all)
+torch>=2.5
+
+# only for data/prepare_data.py
+duckdb>=1.2
+pandas>=2.0

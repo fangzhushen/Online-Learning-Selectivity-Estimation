@@ -1,0 +1,46 @@
+{
+  "source": "NYC TLC yellow taxi trip records, 2019-01 to 2020-12",
+  "attribute": "trip_distance in miles; trips with a missing or non-positive distance are dropped",
+  "bins": "bin j covers (0.1 j + 0.005, 0.1 (j + 1) + 0.005], j = 0, ..., 199",
+  "counts": "counts.npy, shape (200,): number of trips per bin",
+  "daily_counts": "daily_counts.npy, shape (731, 200): number of trips per pickup date and bin, row i is 2019-01-01 + i days",
+  "trips": 108162328,
+  "trips_in_bins": 107374949,
+  "trips_in_bins_daily": 107373885,
+  "grid": {
+    "attributes": [
+      "trip_distance",
+      "fare_amount"
+    ],
+    "cells": "x = min(v, c) / c per attribute with c = 19.22 miles and 52 dollars (99th percentiles); equal-width cells on [0, 1], cell index = side * distance_cell + fare_cell",
+    "files": "grid_<side>x<side>.npy, shape (side, side): fraction of the trips per cell; daily_grid_32x32.npy, shape (731, 1024): number of trips per pickup date and cell",
+    "records": 107912283,
+    "records_daily": 107911208
+  },
+  "raw_files_sha256": {
+    "yellow_tripdata_2019-01.parquet": "3ad95f39714bfc9864219e69e577f119925c6ba32d384ac68d40bdad1dc7726d",
+    "yellow_tripdata_2019-02.parquet": "d20a9e3edf838017ae641e664da085564341c729aed2ee05c7631c74dccf761a",
+    "yellow_tripdata_2019-03.parquet": "6883b45b3c1a8908346334b6143804f9dab4a223a72b3b9e3140ef0239920978",
+    "yellow_tripdata_2019-04.parquet": "0903fb6c20ef49f1bc1238ac5e7ea00d963477b14cf62f2440c090ac920d8013",
+    "yellow_tripdata_2019-05.parquet": "6001f518a5871ec7e85b856075cab5b41a76791b2e6adced7e299cf26d125daa",
+    "yellow_tripdata_2019-06.parquet": "acc434ffb54b70cbba1319f31f1a38584d9d4e8863fbbeaa4944bb577dfdf5cc",
+    "yellow_tripdata_2019-07.parquet": "f4136f0df68a90415ca42c48956db12d82b957f0a941145c2bf7346053a564e4",
+    "yellow_tripdata_2019-08.parquet": "2f7cae03501aedc96b8534034509f40b61d1ce93a0957f2ab4e2f32295665a67",
+    "yellow_tripdata_2019-09.parquet": "61fec423071ca0b3cf6b97cd2a51d3b8cca897acfdc4bc9b4518320bcf847861",
+    "yellow_tripdata_2019-10.parquet": "7a29ec212d73381398ef94d1ad3ba3963d157e57d2373dad0345981223c248fd",
+    "yellow_tripdata_2019-11.parquet": "2187309e5b5f73aad224facf1e1f97b3120039a3cffceaf569b49b81ae30b004",
+    "yellow_tripdata_2019-12.parquet": "fbf893219b1ddefd5113609c63600cff1f48fc4c5ded05113eb19a435cc16c48",
+    "yellow_tripdata_2020-01.parquet": "0c32c1d5ef0d37ac3ff1a3f1880f247cc40165edf18626e5a86866296a4a5b93",
+    "yellow_tripdata_2020-02.parquet": "e57df0e7c410c02d78cd59a31394a118f3d92c50560a2d8fa3a2bf5e17dcffaa",
+    "yellow_tripdata_2020-03.parquet": "6fa1343946bc1e3702fc351ff9818787cc40e4cf2b095d947ff5e452b5b42f84",
+    "yellow_tripdata_2020-04.parquet": "3104e1e5548ade630988a4a8b9ec76c51a057b88159f78676c7d344f48491450",
+    "yellow_tripdata_2020-05.parquet": "f6167e3c8f1039ec4015cb121e73f8e08710ad1681da747f2b5aa504008cf289",
+    "yellow_tripdata_2020-06.parquet": "1ad5d65c3951d9082ab5e24acca2235cc34f014a34b4225556cb9a885cb1101d",
+    "yellow_tripdata_2020-07.parquet": "14a450d61c1828a3e9f3f29e3e2594b4c0eb687cd2fb0e9eeb2e10dbed9e4eb2",
+    "yellow_tripdata_2020-08.parquet": "e1242bad250d52371f59dbe35e1925897dd6699a68130d69e49126b3e4ec8e86",
+    "yellow_tripdata_2020-09.parquet": "353574457176ea1528ba1c07128fa90cf6594920b26bc79721dc844077696606",
+    "yellow_tripdata_2020-10.parquet": "4e447b9c7cc6c48f6c0bf62ca93ef0051ff89b06d3d039a3c3489cf64a9c7e41",
+    "yellow_tripdata_2020-11.parquet": "478716ac6420213ab45d9a1107fe5a1ba8c59de0e4bc27588b6f3b2079ad7210",
+    "yellow_tripdata_2020-12.parquet": "b3e029240c4af3b8bc373169a7412150d5eb1721e2b8498975c13226dfd2bb55"
+  }
+}
