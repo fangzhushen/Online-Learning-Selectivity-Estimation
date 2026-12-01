@@ -1,7 +1,9 @@
 # Selectivity Estimation for Linear Queries via Online Learning
 
 This repository contains the code and data for the experiments of the paper
-"Selectivity Estimation for Linear Queries via Online Learning".
+"Selectivity Estimation for Linear Queries via Online Learning". The full
+version of the paper, with the appendix, is in
+[paper/full_version.pdf](paper/full_version.pdf).
 
 The paper studies selectivity estimation from query feedback as an online
 learning problem. In every round a query arrives, the algorithm predicts its
@@ -21,6 +23,7 @@ results of the experimental section.
   - `datasets.py`: loads the databases from `data/`.
 - `data/`: the processed datasets (Taxi, Power, Forest) and the script that rebuilds them from the raw files. See `data/README.md`.
 - `experiments/`: one script per experiment, see below.
+- `paper/`: the full version of the paper.
 - `requirements.txt`: the required Python packages.
 - `LICENSE`: the code is released under the MIT license.
 - `results/`: created by the scripts; all outputs go there.
