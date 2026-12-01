@@ -22,6 +22,7 @@ results of the experimental section.
 - `data/`: the processed datasets (Taxi, Power, Forest) and the script that rebuilds them from the raw files. See `data/README.md`.
 - `experiments/`: one script per experiment, see below.
 - `requirements.txt`: the required Python packages.
+- `LICENSE`: the code is released under the MIT license.
 - `results/`: created by the scripts; all outputs go there.
 
 ## Getting Started
